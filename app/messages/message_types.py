@@ -12,9 +12,8 @@ class MessageType(IntEnum):
     AckMessage = 0
 
     # Internal Messages (100-199) - Process-to-process communication only
-    ChangeMode = 100
-    Heartbeat = 101
-    RegisterTask = 102
+    Heartbeat = 100
+    RegisterTask = 101
 
     # External Messages (200-299) - Communication with host/Flask app
     CameraConfiguration = 200
@@ -56,11 +55,6 @@ MESSAGE_TYPE_INFO = {
         'category': 'Common',
         'description': 'Acknowledgment message that contains the original message data for confirmation',
         'file': 'AckMessage.json'
-    },
-    MessageType.ChangeMode: {
-        'category': 'Internal',
-        'description': 'Internal message to request system mode changes',
-        'file': 'ChangeModeMsg.json'
     },
     MessageType.Heartbeat: {
         'category': 'Internal',

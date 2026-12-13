@@ -6,10 +6,13 @@ import json
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-def create_app():
+def create_app(app_config):
+    if not app_config:
+        raise ValueError("App configuration must be provided")
     """Create and configure Flask application"""
     from .routes import viewfinder, api, stream, pages
     from .services.pitrac_connection import PiTracConnection
+    from .services.stream_connection import StreamConnectionService
     
     app = Flask(__name__)
     
@@ -20,9 +23,7 @@ def create_app():
     )
     
     # Load configuration
-    config_path = os.path.join(BASE_DIR, 'config', 'app.json')
-    with open(config_path) as f:
-        app.config['PITRAC_CONFIG'] = json.load(f)
+    app.config['PITRAC_CONFIG'] = app_config
     
     pitrac_config = app.config['PITRAC_CONFIG']['Network']['PiTrac']
     flask_config = app.config['PITRAC_CONFIG']['Network']['Flask']
@@ -34,6 +35,10 @@ def create_app():
     
     # Store in app context for routes to access
     app.pitrac_connection = pitrac
+    
+    # Initialize Stream connection services
+    app.stream_connection1 = StreamConnectionService(pitrac_config)
+    app.stream_connection2 = StreamConnectionService(pitrac_config)
     
     # Connect to PiTrac immediately
     # try:

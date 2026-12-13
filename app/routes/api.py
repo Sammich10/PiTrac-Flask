@@ -14,6 +14,14 @@ def get_pitrac():
     """Helper to get PiTrac connection from current app"""
     return current_app.pitrac_connection
 
+def get_stream_connection1():
+    """Helper to get the first Stream connection from current app"""
+    return current_app.stream_connection1
+
+def get_stream_connection2():
+    """Helper to get the second Stream connection from current app"""
+    return current_app.stream_connection2
+
 def build_system_command(params):
     """Helper to build a SystemCommandMsg"""
     if not isinstance(params, dict):
@@ -63,15 +71,44 @@ def build_system_command(params):
 def connect():
     """Connect to PiTrac"""
     pitrac = get_pitrac()
+    stream1 = get_stream_connection1()
+    stream2 = get_stream_connection2()
+    stream1.unsubscribe("stream1")
+    stream2.unsubscribe("stream2")
     if pitrac.is_connected():
         pitrac.disconnect()
+    # Open socket connection to PiTrac. This will establish the control channel.
     connected = pitrac.connect()
-    stream_connected = pitrac.connectStream()
-    if connected and stream_connected:
-        return jsonify({"success": True, "message": "Connected to PiTrac"})
-    else:
-        return jsonify({"success": False, "message": "Failed to connect to PiTrac. Control: " + str(connected) + ", Stream: " + str(stream_connected)}), 500
-
+    if not connected:
+        return jsonify({"success": False, "message": "Failed to connect to PiTrac"}), 503
+    # Send the establish connection message, expecting PiTrac to acknowledge the connection
+    if connected:
+        # Send establish connection message
+        cmdMsg = SystemCommandMsg()
+        cmdMsg.CommandID = CommandID.TestConnection
+        pitrac.send_message(cmdMsg)
+        # Wait for the acknowledgment from PiTrac
+        ack = pitrac.receive_message(timeout_ms=3000)
+        print("Acknowledgment received: ", ack)
+        if not ack or ack.get_message_type() != MessageType.AckMessage or ack.get_ack_status() != 0 or ack.get_original_message_type() != MessageType.SystemCommand:
+            print("Failed to receive acknowledgment from PiTrac: ", ack)
+            pitrac.disconnect()
+            return jsonify({"success": False, "message": "Failed to receive acknowledgment from PiTrac"}), 500
+    # If the control connection was successful, subscribe to the streams. 
+    # There is no need to check for acknowledgment here as the stream subscription is handled separately.
+    try:
+        stream1.subscribe("stream1")
+        stream2.subscribe("stream2")
+        stream1.await_frame()
+        stream2.await_frame()
+    except (ValueError, RuntimeError):
+        current_app.logger.exception("Failed to start stream subscriptions")
+        stream1.unsubscribe("stream1")
+        stream2.unsubscribe("stream2")
+        pitrac.disconnect()
+        return jsonify({"success": False, "message": "Failed to start stream subscriptions"}), 500
+    return jsonify({"success": True, "message": "Connected to PiTrac"})
+   
 @bp.route("/status", methods=["GET"])
 def get_status():
     """Get PiTrac connection status"""
@@ -79,9 +116,8 @@ def get_status():
     print("Getting PiTrac status...")
     try:
         # Simple check if socket is connected
-        connected = pitrac.socket is not None
         return jsonify({
-            'connected': connected,
+            'connected': pitrac._connected,
             'ip': pitrac.ip,
             'port': pitrac.port
         })

@@ -27,14 +27,15 @@ function connectPiTrac() {
                 button.disabled = false;
                 button.style.backgroundColor = 'green';
                 CONNECTED = true;
-                console.log('PiTrac connected successfully');
+                console.log(data.message);
             } else {
                 // Re-enable the connect button if connection failed
                 CONNECTED = false;
                 button.disabled = false;
                 button.innerText = 'Connect to PiTrac';
                 button.style.backgroundColor = '';
-                console.log('Failed to connect to PiTrac');
+                console.log(data.message);
+                alert(data.message);
             }
         })
         .catch(error => {
@@ -44,6 +45,7 @@ function connectPiTrac() {
             button.innerText = 'Connect to PiTrac';
             button.style.backgroundColor = '';
             console.log('Error connecting to PiTrac: ' + error);
+            alert('Error connecting to PiTrac: ' + error);
         });
 }
 
@@ -54,10 +56,11 @@ function getStatus() {
     fetch('/api/status')
         .then(response => response.json())
         .then(data => {
-            document.getElementById('statusResult').innerText = JSON.stringify(data, null, 2);
+            // document.getElementById('statusResult').innerText = JSON.stringify(data, null, 2);
         })
         .catch(error => {
-            document.getElementById('statusResult').innerText = 'Error: ' + error;
+            console.log('Error getting PiTrac status: ' + error);
+            alert('Error getting PiTrac status: ' + error);
         });
 }
 
@@ -83,6 +86,7 @@ function changeMode() {
         .catch(error => {
             // document.getElementById('result').innerText = 'Error: ' + error;
             button.disabled = false;
+            alert('Error changing mode: ' + error);
         });
 }
 

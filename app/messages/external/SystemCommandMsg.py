@@ -23,6 +23,8 @@ class CommandID:
     
     GetData = 3
     
+    TestConnection = 99
+    
     
     @classmethod
     def get_name(cls, value: int) -> str:
@@ -36,6 +38,8 @@ class CommandID:
             2: "Configure",
             
             3: "GetData",
+            
+            99: "TestConnection",
             
         }
         return mapping.get(value, f"Unknown({value})")
@@ -53,6 +57,8 @@ class CommandID:
             
             "GetData": 3,
             
+            "TestConnection": 99,
+            
         }
         return mapping.get(name, -1)
 
@@ -60,9 +66,9 @@ class CommandID:
 class SetModeAction:
     """Available set mode actions"""
     
-    EnterStandby = 0
+    EnterStandbyMode = 0
     
-    EnterCalibration = 1
+    EnterCalibrationMode = 1
     
     EnterLaunchMonitorMode = 2
     
@@ -74,9 +80,9 @@ class SetModeAction:
         """Get enum name from value"""
         mapping = {
             
-            0: "EnterStandby",
+            0: "EnterStandbyMode",
             
-            1: "EnterCalibration",
+            1: "EnterCalibrationMode",
             
             2: "EnterLaunchMonitorMode",
             
@@ -90,9 +96,9 @@ class SetModeAction:
         """Get enum value from name"""
         mapping = {
             
-            "EnterStandby": 0,
+            "EnterStandbyMode": 0,
             
-            "EnterCalibration": 1,
+            "EnterCalibrationMode": 1,
             
             "EnterLaunchMonitorMode": 2,
             
@@ -117,7 +123,9 @@ class CalibrationAction:
     
     PerformDistortionCalibration = 5
     
-    PerformStereoCalibration = 6
+    SaveDistortionCalibration = 6
+    
+    PerformStereoCalibration = 7
     
     
     @classmethod
@@ -137,7 +145,9 @@ class CalibrationAction:
             
             5: "PerformDistortionCalibration",
             
-            6: "PerformStereoCalibration",
+            6: "SaveDistortionCalibration",
+            
+            7: "PerformStereoCalibration",
             
         }
         return mapping.get(value, f"Unknown({value})")
@@ -159,7 +169,9 @@ class CalibrationAction:
             
             "PerformDistortionCalibration": 5,
             
-            "PerformStereoCalibration": 6,
+            "SaveDistortionCalibration": 6,
+            
+            "PerformStereoCalibration": 7,
             
         }
         return mapping.get(name, -1)
